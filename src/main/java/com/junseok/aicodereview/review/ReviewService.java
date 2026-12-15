@@ -16,8 +16,6 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ReviewService {
 
-    private static final int MAX_DIFF_LENGTH = 10000;
-
     private final GitProviderRegistry GitProviderRegistry;
     private final HarnessClient harnessClient;
 
@@ -25,7 +23,6 @@ public class ReviewService {
         GitProvider provider = GitProviderRegistry.getProvider(providerType);
 
         String diff = provider.getPRDiff(repoName, prNumber);
-        diff = truncate(diff);
         log.info("PR 리뷰 시작 - repo: {}, pr: {}", repoName, prNumber);
 
         HarnessResponse response = harnessClient.review(buildRequest(llmProvider, diff));
@@ -42,7 +39,6 @@ public class ReviewService {
         GitProvider provider = GitProviderRegistry.getProvider(providerType);
 
         String diff = provider.getCommitDiff(repoName, commitSha);
-        diff = truncate(diff);
         log.info("커밋 리뷰 시작 - repo: {}, sha: {}", repoName, commitSha);
 
         HarnessResponse response = harnessClient.review(buildRequest(llmProvider, diff));
@@ -53,14 +49,6 @@ public class ReviewService {
         }
 
         return response;
-    }
-
-    private String truncate(String diff) {
-        if (diff.length() > MAX_DIFF_LENGTH) {
-            log.warn("diff가 너무 큼, {}자로 자름", MAX_DIFF_LENGTH);
-            return diff.substring(0, MAX_DIFF_LENGTH);
-        }
-        return diff;
     }
 
     private HarnessRequest buildRequest(LLMProvider llmProvider, String diff) {

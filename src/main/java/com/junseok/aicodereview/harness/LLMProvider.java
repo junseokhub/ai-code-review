@@ -5,7 +5,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum LLMProvider {
     CLAUDE("claude"),
-    OPENAI("openai");
+    OPENAI("openai"),
+    OLLAMA("ollama");
 
     private final String value;
 
